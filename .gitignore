@@ -1,0 +1,9 @@
+.DS_Store
+__pycache__/
+.venv/
+data/
+*.pt
+*.pth
+*.joblib
+models/_smoke_run.py
+models/results/cv/fold_*/

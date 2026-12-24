@@ -1,0 +1,39 @@
+{
+ "t_urgent": 0.09,
+ "t_low": 0.03,
+ "t_mel": null,
+ "chosen_on": "pooled test patients of fold models 1-5",
+ "rule": "see choose_lines.py",
+ "folds_1_5": {
+  "lesions": 1338,
+  "cancers": 576,
+  "cancers_urgent": 559,
+  "sensitivity": 0.9705,
+  "sensitivity_low95": 0.9561,
+  "cancers_told_home": 1,
+  "melanomas": 29,
+  "melanomas_urgent": 23,
+  "melanomas_told_home": 0,
+  "nev_sek_urgent": 0.3072,
+  "ack_urgent": 0.3333,
+  "told_home": 0.1809,
+  "told_home_that_are_ack": 190,
+  "told_home_n": 242
+ },
+ "check_shipped_model_fold_0": {
+  "lesions": 286,
+  "cancers": 135,
+  "cancers_urgent": 133,
+  "sensitivity": 0.9852,
+  "sensitivity_low95": 0.9541,
+  "cancers_told_home": 0,
+  "melanomas": 5,
+  "melanomas_urgent": 5,
+  "melanomas_told_home": 0,
+  "nev_sek_urgent": 0.3387,
+  "ack_urgent": 0.3596,
+  "told_home": 0.1329,
+  "told_home_that_are_ack": 32,
+  "told_home_n": 38
+ }
+}

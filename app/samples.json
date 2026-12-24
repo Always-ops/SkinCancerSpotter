@@ -1,0 +1,87 @@
+[
+ {
+  "src": "samples/PAT_340_714_68.jpg",
+  "label": "Sample 1",
+  "img_id": "PAT_340_714_68.png",
+  "diagnosis": "MEL",
+  "split": "test",
+  "region": "BACK",
+  "age": 54,
+  "ans": {
+   "itch": "yes",
+   "grew": "yes",
+   "hurt": "no",
+   "changed": "yes",
+   "bleed": "no",
+   "elevation": "yes"
+  }
+ },
+ {
+  "src": "samples/PAT_724_1369_896.jpg",
+  "label": "Sample 2",
+  "img_id": "PAT_724_1369_896.png",
+  "diagnosis": "BCC",
+  "split": "test",
+  "region": "FACE",
+  "age": 49,
+  "ans": {
+   "itch": "yes",
+   "grew": "no",
+   "hurt": "yes",
+   "changed": "no",
+   "bleed": "no",
+   "elevation": "yes"
+  }
+ },
+ {
+  "src": "samples/PAT_1733_3239_934.jpg",
+  "label": "Sample 3",
+  "img_id": "PAT_1733_3239_934.png",
+  "diagnosis": "NEV",
+  "split": "test",
+  "region": "NECK",
+  "age": 29,
+  "ans": {
+   "itch": "no",
+   "grew": "no",
+   "hurt": "no",
+   "changed": "no",
+   "bleed": "no",
+   "elevation": "yes"
+  }
+ },
+ {
+  "src": "samples/PAT_1397_1361_183.jpg",
+  "label": "Sample 4",
+  "img_id": "PAT_1397_1361_183.png",
+  "diagnosis": "SEK",
+  "split": "test",
+  "region": "FACE",
+  "age": 61,
+  "ans": {
+   "itch": "no",
+   "grew": "yes",
+   "hurt": "no",
+   "changed": "no",
+   "bleed": "no",
+   "elevation": "no"
+  }
+ },
+ {
+  "src": "samples/PAT_754_1429_380.jpg",
+  "label": "Sample 5",
+  "img_id": "PAT_754_1429_380.png",
+  "diagnosis": "MEL",
+  "split": "validation",
+  "region": "FOREARM",
+  "age": 75,
+  "ans": {
+   "itch": "no",
+   "grew": "yes",
+   "hurt": "no",
+   "changed": "no",
+   "bleed": "no",
+   "elevation": "no"
+  }
+ }
+]

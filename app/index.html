@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}body{margin:0;font:14px system-ui}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>SkinCancerSpotter</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one phone-width app column, full screen on a phone and centred on a desktop.
+   Same identity as the SkinCancerSpotter prototype: calm teal accent, warm app ground; colour carries triage state only. */
+:root{
+  --page:#e9ebe7; --app-bg:#f6f4ef; --card:#ffffff; --ink:#14181a; --ink-2:#4b5357; --muted:#7b8387; --line:#e2e5e1;
+  --accent:#1f6f8b; --accent-ink:#ffffff; --accent-soft:#e4f0f4;
+  --urgent:#c2372f; --urgent-soft:#fbe9e7; --review:#a86a12; --review-soft:#fdf3e1; --monitor:#2f855a; --monitor-soft:#e6f4ec;
+  --skin:#e9c8ab; --skin-hi:#dcb08c; --cam-bg:#14181a;
+  --sans:"IBM Plex Sans",-apple-system,"Segoe UI",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){
+  --page:#0b0d0e; --app-bg:#15191b; --card:#20262a; --ink:#eef1f2; --ink-2:#b9c0c3; --muted:#8a9296; --line:#2f363a;
+  --accent:#5fb3cf; --accent-ink:#0f1213; --accent-soft:#1d3640;
+  --urgent:#ef6f66; --urgent-soft:#3a1d1b; --review:#e6a845; --review-soft:#3a2d16; --monitor:#5cc28a; --monitor-soft:#17321f;
+  --skin:#8a6a52; --skin-hi:#a07c60; --cam-bg:#050607; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --page:#0b0d0e; --app-bg:#15191b; --card:#20262a; --ink:#eef1f2; --ink-2:#b9c0c3; --muted:#8a9296; --line:#2f363a;
+  --accent:#5fb3cf; --accent-ink:#0f1213; --accent-soft:#1d3640;
+  --urgent:#ef6f66; --urgent-soft:#3a1d1b; --review:#e6a845; --review-soft:#3a2d16; --monitor:#5cc28a; --monitor-soft:#17321f;
+  --skin:#8a6a52; --skin-hi:#a07c60; --cam-bg:#050607; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--page);color:var(--ink);font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased;margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+h1,h2{text-wrap:balance}
+
+.app{max-width:440px;margin:0 auto;min-height:100%;background:var(--app-bg);display:flex;flex-direction:column;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:10px 18px}
+@media (min-width:600px){ .app{min-height:0;margin-block:24px;border-radius:28px;box-shadow:0 20px 60px rgba(0,0,0,.14);padding-left:22px;padding-right:22px;min-height:min(860px,calc(100% - 48px))} }
+
+.top{display:flex;align-items:center;gap:10px;min-height:40px}
+.bk{border:0;background:transparent;font-size:24px;line-height:1;padding:4px 8px 4px 0;opacity:.6}
+.bar{flex:1;height:5px;border-radius:3px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:3px;transition:width .3s}
+.brandmini{font-weight:600;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+.logo{width:26px;height:26px;border-radius:8px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-size:13px;font-weight:700}
+.linkbtn{border:0;background:transparent;color:var(--accent);font-weight:500;padding:6px 0;margin-left:auto}
+
+main{flex:1;display:flex;flex-direction:column;gap:16px;padding-block:10px 0;min-height:0}
+.foot{display:grid;gap:10px;padding-top:14px}
+.cta{border:0;background:var(--accent);color:var(--accent-ink);padding:15px 18px;border-radius:16px;font-weight:600;font-size:16px;width:100%}
+.cta:disabled{opacity:.4;cursor:default}
+.cta.alt{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.ghost{border:0;background:transparent;color:var(--ink-2);font-size:14px;padding:6px}
+.big{font-size:27px;line-height:1.15;font-weight:600;letter-spacing:-.02em}
+.lead{font-size:15.5px;color:var(--ink-2)}
+.fine{font-size:12.5px;color:var(--muted)}
+.demo{padding:10px 12px;border-radius:12px;background:var(--review-soft);color:var(--ink);font-size:14px;font-weight:600}
+.slabel{font-size:13px;font-weight:600;color:var(--ink-2)}
+
+/* welcome */
+.hero{border-radius:26px;position:relative;overflow:hidden;min-height:250px;flex:1;max-height:330px;
+  background:radial-gradient(circle at 74% 24%, #ffd166 0 12%, rgba(255,209,102,.35) 19%, transparent 33%),linear-gradient(180deg,#bfe3ee 0%,#e9f4f2 54%,#f2dcc6 55%,#e8caa9 100%)}
+.hero .spot{position:absolute;border-radius:50%;transform:translate(-50%,-50%)}
+.hero .ring{position:absolute;left:30%;top:68%;width:110px;height:110px;border:2.5px dashed rgba(31,111,139,.85);border-radius:50%;transform:translate(-50%,-50%);animation:breathe 2.6s ease-in-out infinite}
+@keyframes breathe{50%{transform:translate(-50%,-50%) scale(1.07)}}
+.slogan{font-size:34px;line-height:1.02;font-weight:700;letter-spacing:-.035em}
+.slogan em{font-style:normal;color:var(--accent)}
+.status{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-2)}
+.status .dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
+.status.ready .dot{background:var(--monitor)} .status.err .dot{background:var(--urgent)}
+.status.loading .dot{animation:blink 1s infinite} @keyframes blink{50%{opacity:.25}}
+details.more{font-size:13px;color:var(--ink-2)} details.more summary{cursor:pointer} details.more p{margin-top:6px}
+
+/* photo */
+.viewer{position:relative;border-radius:24px;overflow:hidden;background:var(--cam-bg);aspect-ratio:1;width:100%;max-width:100%;display:grid;place-items:center}
+.viewer canvas{width:100%;height:100%;display:block}
+.viewer .guide{position:absolute;inset:14%;border:2.5px solid rgba(255,255,255,.9);border-radius:50%;box-shadow:0 0 0 999px rgba(0,0,0,.25);pointer-events:none}
+.viewer .empty{color:#fff;text-align:center;display:grid;gap:6px;justify-items:center;padding:24px;font-size:14px;opacity:.85;position:absolute;inset:0;place-content:center}
+.pill{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);font-size:13.5px;font-weight:600;border-radius:99px;padding:7px 14px;white-space:nowrap;color:#fff}
+.pill.bad{background:#c2372f} .pill.good{background:#2f855a}
+.pickrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.filebtn{position:relative;display:grid;place-items:center;border-radius:16px;padding:14px;font-weight:600;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--line);cursor:pointer;text-align:center}
+.filebtn.primary{background:var(--accent);color:var(--accent-ink);box-shadow:none}
+.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.samples{display:flex;gap:10px;overflow-x:auto;padding:5px}
+.samples button{border:0;padding:0;background:none;flex:none;display:grid;gap:4px;justify-items:center;font-size:11.5px;color:var(--muted)}
+.samples img{width:64px;height:64px;border-radius:14px;object-fit:cover;display:block}
+.samples button[aria-pressed="true"] img{outline:3px solid var(--accent);outline-offset:2px}
+
+/* details */
+.maprow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
+.maprow svg{height:270px;width:auto;max-width:100%}
+.zone{fill:var(--skin);stroke:var(--app-bg);stroke-width:1.2;cursor:pointer;transition:fill .15s}
+.zone:hover{fill:var(--skin-hi)} .zone.on{fill:var(--accent)}
+.mapside{display:grid;gap:10px;justify-items:start;min-width:0}
+.zonelabel{font-size:20px;font-weight:600;letter-spacing:-.01em}
+.tchip{border:1.5px solid var(--line);background:var(--card);border-radius:99px;padding:7px 13px;font-size:13.5px;font-weight:500}
+.tchip[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.qs{display:grid;gap:8px}
+.q{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;background:var(--card);border-radius:14px;padding:9px 10px 9px 14px}
+.q span{font-size:14.5px;font-weight:500}
+.tri{display:flex;background:var(--app-bg);border-radius:10px;padding:3px;gap:2px}
+.tri button{border:0;background:transparent;border-radius:8px;padding:6px 9px;font-size:13px;font-weight:500;color:var(--ink-2);min-width:42px}
+.tri button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.agewrap{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:14px;padding:8px 14px;justify-content:space-between}
+.ageinp{font:600 24px var(--sans);width:5.5ch;text-align:right;color:var(--ink);background:transparent;border:0;border-bottom:2px solid var(--line);font-variant-numeric:tabular-nums}
+.round{width:40px;height:40px;border-radius:50%;border:0;background:var(--app-bg);font-size:22px}
+
+/* checking */
+.checking{flex:1;display:grid;align-content:center;gap:22px;padding-block:20px}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.steps li{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:14px;padding:12px 14px;font-size:14.5px;color:var(--muted)}
+.steps li .n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:600;background:var(--line);flex:none}
+.steps li.now{color:var(--ink)} .steps li.now .n{background:var(--accent);color:var(--accent-ink);animation:blink 1s infinite}
+.steps li.ok{color:var(--ink)} .steps li.ok .n{background:var(--monitor);color:#fff}
+.steps li small{margin-left:auto;font-family:var(--mono);font-size:12px;color:var(--muted)}
+.mods{display:grid;gap:10px}
+.mod{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border-radius:14px;padding:12px 14px;transition:box-shadow .2s}
+.mod .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:15px}
+.mod b{display:block;font-size:14.5px;font-weight:600} .mod span.sub{font-size:12.5px;color:var(--muted)}
+.mod.main{box-shadow:inset 0 0 0 2px var(--accent)}
+.mod.wait{opacity:.55}
+.lv{font-size:12.5px;font-weight:600;border-radius:99px;padding:4px 10px;white-space:nowrap}
+.lv-low{background:var(--monitor-soft);color:var(--monitor)} .lv-medium{background:var(--review-soft);color:var(--review)} .lv-high{background:var(--urgent-soft);color:var(--urgent)}
+.lv-run{color:var(--accent);animation:blink 1s infinite} .lv-wait{color:var(--muted)}
+
+
+/* result */
+.verdict{border-radius:24px;padding:22px 20px;display:grid;gap:10px;justify-items:start}
+.verdict .vic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-weight:700;font-size:18px;color:#fff}
+.verdict .vt{font-size:27px;line-height:1.12;font-weight:600;letter-spacing:-.02em}
+.verdict .vs{font-size:14.5px;color:var(--ink-2)}
+.v-urgent{background:var(--urgent-soft)} .v-urgent .vic{background:var(--urgent)}
+.v-review{background:var(--review-soft)} .v-review .vic{background:var(--review)}
+.v-monitor{background:var(--monitor-soft)} .v-monitor .vic{background:var(--monitor)}
+.risk{background:var(--card);border-radius:24px;padding:20px;display:grid;gap:14px}
+.risk .rk{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.risk .rl{font-size:44px;line-height:1;font-weight:700;letter-spacing:-.03em}
+.risk .rl small{display:block;font-size:13px;font-weight:600;letter-spacing:0;color:var(--ink-2);margin-bottom:8px}
+.r-low .rl{color:var(--monitor)} .r-medium .rl{color:var(--review)} .r-high .rl{color:var(--urgent)} .r-none .rl{color:var(--muted);font-size:32px}
+.risk .rw{font-size:20px;font-weight:700;white-space:nowrap}
+.r-low .rw{color:var(--monitor)} .r-medium .rw{color:var(--review)} .r-high .rw{color:var(--urgent)}
+.gauge{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding-top:6px}
+.gauge span{height:12px;border-radius:6px;opacity:.28}
+.gauge .g1{background:var(--monitor)} .gauge .g2{background:var(--review)} .gauge .g3{background:var(--urgent)}
+.r-low .g1,.r-medium .g2,.r-high .g3{opacity:1}
+.gauge i{position:absolute;top:0;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:var(--card);border:4px solid var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.gscale{display:grid;grid-template-columns:repeat(3,1fr);font-size:12px;color:var(--muted);text-align:center}
+.risk p{font-size:15px;color:var(--ink-2)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{font-size:12.5px;background:var(--card);border-radius:99px;padding:5px 11px;font-weight:500}
+.gp{background:var(--card);border-radius:20px;padding:16px;display:grid;gap:14px}
+.gpwrap>summary{cursor:pointer;font-size:14px;font-weight:500;color:var(--accent);padding:6px 0}
+.gpwrap[open]>summary{margin-bottom:8px}
+.gp h3{font-size:15px;font-weight:600}
+.gphead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.gpimg{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:start}
+.gpimg canvas{width:120px;height:120px;border-radius:14px;display:block}
+.seg{display:inline-flex;background:var(--app-bg);border-radius:9px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;border-radius:7px;padding:4px 9px;font-size:12.5px;color:var(--ink-2)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.models{display:grid;gap:12px}
+.mrow{display:grid;gap:5px}
+.mrow .lab{display:flex;justify-content:space-between;gap:8px;font-size:13px}
+.mrow .lab b{font-weight:600} .mrow .lab span{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.meter{position:relative;height:8px;border-radius:4px;background:var(--app-bg);overflow:visible}
+.meter i{position:absolute;inset:0 auto 0 0;border-radius:4px;background:var(--accent)}
+.meter .tick{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);opacity:.55}
+.meter .tick.u{background:var(--urgent);opacity:.9}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:2px;height:10px;margin-right:5px;vertical-align:-1px;background:var(--ink);opacity:.55}
+.legend span.u::before{background:var(--urgent);opacity:.9}
+.dev{display:grid;gap:6px;font-size:13px}
+.dev table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.dev td,.dev th{padding:4px 6px;text-align:right;border-bottom:1px solid var(--line);font-weight:400}
+.dev th{color:var(--muted);font-size:11.5px;font-weight:500}
+.dev td:first-child,.dev th:first-child{text-align:left}
+.dev tr.best td{font-weight:600}
+.dev .tw{overflow-x:auto}
+.dev table{font-size:12.5px}
+
+/* booking */
+.slots{display:grid;gap:10px}
+.slot{border:2px solid transparent;background:var(--card);border-radius:16px;padding:14px;text-align:left;display:grid;gap:2px}
+.slot b{font-size:17px} .slot span{font-size:13.5px;color:var(--ink-2)}
+.slot[aria-pressed="true"]{border-color:var(--accent)}
+.seg2{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border-radius:14px;padding:4px;gap:4px}
+.seg2 button{border:0;background:transparent;border-radius:10px;padding:10px;font-weight:600;color:var(--ink-2)}
+.seg2 button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.okmark{width:92px;height:92px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-size:44px;margin:24px auto 4px;animation:pop .4s ease}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.list li{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:14px;padding:11px 13px;font-size:14.5px}
+.list .n{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:600;background:var(--monitor);color:#fff;flex:none}
+
+/* about sheet */
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.4);display:grid;align-items:end;justify-items:center;z-index:5}
+.sheet .panel{background:var(--app-bg);width:100%;max-width:440px;max-height:88%;overflow:auto;border-radius:24px 24px 0 0;
+  padding-block:20px calc(24px + env(safe-area-inset-bottom,0px));padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));display:grid;gap:14px}
+.panel h2{font-size:21px;font-weight:600}
+.panel p,.panel li{font-size:14px;color:var(--ink-2)}
+.panel ul{margin:0;padding-left:18px;display:grid;gap:4px}
+.panel table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+.panel td{padding:6px 0;border-bottom:1px solid var(--line)} .panel td:last-child{text-align:right;font-weight:600;white-space:nowrap;padding-left:12px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--app-bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:6;max-width:calc(100% - 32px)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="app" id="app"></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+function el(tag, cls, text){ const e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
+function btn(cls, text, fn){ const b=el('button',cls,text); b.type='button'; if(fn) b.onclick=fn; return b; }
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.hidden=false; clearTimeout(toast.h); toast.h=setTimeout(()=>t.hidden=true,2600); }
+
+/* ---------- model worker ---------- */
+const M = {state:'loading', meta:null, err:null, pending:{}, partial:{}};
+let worker = null;
+try {
+  worker = new Worker('engine.js');
+  worker.onmessage = ev => {
+    const m = ev.data;
+    if(m.type==='ready'){ M.state='ready'; M.meta=m.meta; refreshStatus(); }
+    else if(m.type==='partial'){ const cb=M.partial[m.id]; if(cb) cb(m); }
+    else if(m.type==='result' || m.type==='error'){ const cb=M.pending[m.id]; delete M.pending[m.id]; if(cb) cb(m); if(m.type==='error' && !cb){ M.state='error'; M.err=m.message; refreshStatus(); } }
+  };
+  worker.onerror = e => { M.state='error'; M.err=e.message||'The AI model could not start.'; refreshStatus(); };
+  worker.postMessage({type:'load', base:'model/'});
+} catch(e){ M.state='error'; M.err=String(e.message||e); }
+function analyse(x, answers, onPartial){ return new Promise(res=>{ const id=Math.random().toString(36).slice(2); M.pending[id]=m=>{ delete M.partial[id]; res(m); }; if(onPartial) M.partial[id]=onPartial; worker.postMessage({type:'run', id, x, answers}, [x.buffer]); }); }
+
+/* ---------- content ---------- */
+const NAMES = {BCC:'Basal cell carcinoma', SCC:'Squamous cell carcinoma', ACK:'Actinic keratosis', SEK:'Seborrheic keratosis', MEL:'Melanoma', NEV:'Naevus (mole)'};
+const QUESTIONS = [['grew','Has it grown recently?'],['changed','Has it changed colour or shape?'],['bleed','Has it bled?'],['itch','Is it itchy?'],['hurt','Does it hurt?'],['elevation','Is it raised?']];
+const REGION_LABEL = {SCALP:'Scalp',FACE:'Face',NOSE:'Nose',LIP:'Lip',EAR:'Ear',NECK:'Neck',CHEST:'Chest',ABDOMEN:'Tummy',BACK:'Back',ARM:'Upper arm',FOREARM:'Forearm',HAND:'Back of hand',THIGH:'Leg',FOOT:'Top of foot',OUT:'Palm, sole or nail'};
+let SAMPLES = [];
+fetch('samples.json').then(r=>r.ok?r.json():[]).then(d=>{ SAMPLES=d; if(STEPS[S.step]==='photo') render(); }).catch(()=>{});
+const SLOTS = {video:[['Today 4:30 pm','Dr Priya Shah · video call'],['Tomorrow 8:45 am','Dr Sam Lee · video call']],
+               clinic:[['Tomorrow 9:15 am','Red Gum Clinic · in person'],['Thu 2:00 pm','Red Gum Clinic · in person']]};
+const STEPS = ['welcome','photo','details','checking','result','book','done'];
+const fresh = () => ({step:0, photo:null, quality:null, sample:null, region:null, ans:{}, age:null, noPhoto:false, res:null, timing:null, mode:'video', slot:null, camView:'heat', dev:false, prog:0});
+let S = fresh();
+function go(n){ S.step=n; render(); window.scrollTo(0,0); }
+
+/* ---------- photo handling ---------- */
+function loadImage(src){ return new Promise((res,rej)=>{ const im=new Image(); im.onload=()=>res(im); im.onerror=()=>rej(new Error('That file is not a photo this app can read.')); im.src=src; }); }
+function squareCanvas(im, size){
+  const s=Math.min(im.naturalWidth, im.naturalHeight), c=document.createElement('canvas'); c.width=c.height=size;
+  const g=c.getContext('2d'); g.imageSmoothingEnabled=true; g.imageSmoothingQuality='high';
+  g.drawImage(im,(im.naturalWidth-s)/2,(im.naturalHeight-s)/2,s,s,0,0,size,size); return c;
+}
+function quality(c256){
+  const d=c256.getContext('2d').getImageData(0,0,256,256).data, g=new Float32Array(256*256);
+  let mean=0; for(let i=0;i<g.length;i++){ g[i]=0.299*d[i*4]+0.587*d[i*4+1]+0.114*d[i*4+2]; mean+=g[i]; } mean/=g.length;
+  let s=0,s2=0,n=0;
+  for(let y=1;y<255;y++) for(let x=1;x<255;x++){ const i=y*256+x, l=4*g[i]-g[i-1]-g[i+1]-g[i-256]-g[i+256]; s+=l; s2+=l*l; n++; }
+  const sharp=s2/n-(s/n)**2;
+  if(mean<45) return {ok:false, msg:'Too dark. Find better light'};
+  if(sharp<BLUR_MIN) return {ok:false, msg:'Too blurry. Hold steady'};
+  return {ok:true, msg:'Sharp. Good photo'};
+}
+const BLUR_MIN = 12;
+function tensor(c256){
+  const c=document.createElement('canvas'); c.width=c.height=224; const g=c.getContext('2d'); g.imageSmoothingEnabled=true; g.imageSmoothingQuality='high';
+  g.drawImage(c256,0,0,224,224);
+  const d=g.getImageData(0,0,224,224).data, x=new Float32Array(3*224*224), mean=M.meta.mean, std=M.meta.std;
+  for(let i=0;i<224*224;i++) for(let ch=0;ch<3;ch++) x[ch*224*224+i]=(d[i*4+ch]/255-mean[ch])/std[ch];
+  return x;
+}
+async function usePhoto(src, sample){
+  try{
+    const im=await loadImage(src); const c=squareCanvas(im,256);
+    S.photo=c; S.quality=quality(c); S.sample=sample||null; S.noPhoto=false;
+    if(sample){ S.region=sample.region; S.age=sample.age; S.ans=Object.assign({},sample.ans); }
+    render();
+  }catch(e){ toast(e.message); }
+}
+function onFile(input){ const f=input.files&&input.files[0]; if(!f) return; const url=URL.createObjectURL(f); usePhoto(url).finally(()=>URL.revokeObjectURL(url)); input.value=''; }
+
+/* ---------- triage ---------- */
+const MAL = ['BCC','SCC','MEL'];
+function malProb(p){ const C=M.meta.classes; return MAL.reduce((s,c)=>s+p[C.indexOf(c)],0); }
+const argmax = p => p.indexOf(Math.max(...p));
+// Risk level from the combined model, on a scale whose band edges are the two triage thresholds.
+function riskOf(m){
+  const t=M.meta;
+  if(m>=t.t_urgent) return {lvl:'high', word:m>=.5?'High':'Raised', pos:66.7+33.3*(m-t.t_urgent)/(1-t.t_urgent)};
+  if(m>=t.t_low) return {lvl:'medium', word:'Medium', pos:33.3+33.3*(m-t.t_low)/(t.t_urgent-t.t_low)};
+  return {lvl:'low', word:'Low', pos:33.3*m/t.t_low};
+}
+function joinAnd(a){ return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1]; }
+function triage(){
+  const t=M.meta, A=S.ans;
+  const RED=[['bleed','Bleeding','it has bled'],['grew','Growing','it is growing'],['changed','Changed colour or shape','it has changed']].filter(([k])=>A[k]==='yes');
+  const red=RED.map(x=>x[1]);
+  // No AI score for palms, soles and nails (the models never saw them) or when no photo came out clear: the warning signs decide alone.
+  if(S.region==='OUT' || S.noPhoto){
+    const out=S.region==='OUT', why=[out?'Palm, sole or nail':'No clear photo',...red];
+    const risk={lvl:'none', word:'Not checked', note: out?'This app does not check palms, soles or nails.':'There was no clear photo for the AI to check.'};
+    if(red.length) return {k:'urgent', icon:'▲', title:'See a GP in the next 2 days', sub:'A spot that bleeds, grows or changes needs a doctor soon.', why, ai:false, risk};
+    return {k:'review', icon:'!', title:'See a GP within a week', sub: out?'Spots on palms, soles and nails need a doctor\'s eye.':'The AI could not see the spot, so a GP should look at it.', why, ai:false, risk};
+  }
+  const r=S.res, m=malProb(r.svm), sorted=[...r.svm].sort((a,b)=>b-a);
+  const flagged = argmax(r.cnn)!==argmax(r.rf) || sorted[0]<0.5 || sorted[0]-sorted[1]<0.15;
+  const risk=riskOf(m); risk.pct=m;
+  if(risk.lvl==='high'){
+    risk.note='This spot has some features seen in skin cancers.';
+    return {k:'urgent', icon:'▲', title:'See a GP in the next 2 days', sub:'A GP should look at it soon. Book now.', why:['Photo pattern needs a closer look',...red], ai:true, m, flagged, risk};
+  }
+  if(risk.lvl==='medium' || red.length || flagged){
+    const why=[]; if(risk.lvl==='medium') why.push('Photo pattern worth a look'); why.push(...red); if(flagged) why.push('The AI was not sure, so we are being careful');
+    const extra=[...RED.map(x=>'you said '+x[2])]; if(flagged) extra.push('the AI models did not fully agree');
+    risk.note = risk.lvl==='medium' ? 'Some features need a doctor\'s look.' : 'The photo looks low risk, but '+joinAnd(extra)+'.';
+    return {k:'review', icon:'◆', title:'See a GP within a week', sub: risk.lvl==='medium' ? 'Nothing urgent, but worth a doctor\'s look.' : 'So a GP should still check it.', why, ai:true, m, flagged, risk};
+  }
+  risk.note='The photo looks low risk and you reported no warning signs.';
+  // Most spots that reach this advice are actinic keratoses, which a GP can treat, so ask people to show them at the next visit.
+  const ack=argmax(r.svm)===t.classes.indexOf('ACK');
+  return {k:'monitor', icon:'●', title:'Snap it again in 4 weeks', sub:(ack?'Also show it to your GP at your next visit. Go sooner':'See a GP sooner')+' if it grows, changes or bleeds.', why:['Photo pattern low risk','No warning signs reported'], ai:true, m, flagged, risk};
+}
+const pctText = p => p<0.01 ? 'under 1%' : Math.round(p*100)+'%';
+// The card leads with the AI score. On unseen patients in the clinic study the score matched the share that were cancer,
+// but nearly half of the study's spots were cancer, so for someone checking at home it overstates the real chance.
+function riskCard(r){
+  const c=el('section','risk r-'+r.lvl); const top=el('div','rk'); const l=el('div','rl');
+  if(r.pct!=null){ l.append(el('small',null,'AI skin cancer score'), document.createTextNode(pctText(r.pct))); top.append(l, el('div','rw',r.word+' risk')); }
+  else { l.append(el('small',null,'Skin cancer risk'), document.createTextNode(r.word)); top.append(l); }
+  c.append(top);
+  if(r.lvl!=='none'){ const g=el('div','gauge'); g.setAttribute('role','img'); g.setAttribute('aria-label','Risk scale: '+r.word);
+    g.append(el('span','g1'), el('span','g2'), el('span','g3')); const dot=el('i'); dot.style.left=Math.max(3,Math.min(97,r.pos))+'%'; g.append(dot); c.append(g);
+    const sc=el('div','gscale'); ['Low','Medium','High'].forEach(x=>sc.append(el('span',null,x))); c.append(sc); }
+  c.append(el('p',null,r.note));
+  if(r.pct!=null) c.append(el('p','fine','In the clinic study behind this app, about '+Math.max(1,Math.round(r.pct*100))+'% of spots with a score like this were cancer. At home most spots are harmless, so this is not your exact chance.'));
+  return c;
+}
+function recheckDate(){ const d=new Date(Date.now()+28*864e5); return d.toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'}); }
+
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+async function runCheck(){
+  S.prog=0; go(3);
+  if(S.region==='OUT' || S.noPhoto){ S.res=null; render(); setTimeout(()=>go(4),600); return; }
+  const t0=performance.now();
+  await sleep(350); S.prog=1; render();
+  const answers={age:S.age, region:S.region, symptoms:Object.fromEntries(QUESTIONS.map(([k])=>[k,S.ans[k]||'unknown']))};
+  // the three models run in the background worker; the screen only shows plain progress steps
+  let shown=performance.now(), queue=Promise.resolve();
+  const step=n=> queue=queue.then(async()=>{ await sleep(Math.max(0, 450-(performance.now()-shown))); S.prog=n; shown=performance.now(); if(STEPS[S.step]==='checking') render(); });
+  const r=await analyse(tensor(S.photo), answers, m=>step(m.stage==='cnn'?2:3));
+  if(r.type==='error'){ toast('The check could not run: '+r.message); go(2); return; }
+  S.timing=(performance.now()-t0)/1000; step(4); await queue;
+  S.res=r; await sleep(400); if(STEPS[S.step]==='checking') go(4);
+}
+
+/* ---------- screens ---------- */
+function refreshStatus(){ const s=document.querySelector('[data-status]'); if(s) s.replaceWith(statusLine()); const c=document.querySelector('[data-needs-model]'); if(c) c.disabled=M.state!=='ready'; }
+function statusLine(){
+  const d=el('div','status '+M.state); d.dataset.status='1'; d.append(el('span','dot'));
+  d.append(document.createTextNode(M.state==='ready'?'AI ready. It runs on this phone, so your photo stays here.':M.state==='error'?'The AI model did not load: '+M.err:'Loading the AI model (about 37 MB)…'));
+  return d;
+}
+function header(main){
+  const top=el('div','top');
+  if(S.step===0 || S.step>=5){ const b=el('div','brandmini'); b.append(el('span','logo','S'), document.createTextNode('SkinCancerSpotter')); top.append(b); }
+  else { top.append(btn('bk','‹',()=>go(S.step===4?2:S.step-1))); const bar=el('div','bar'); const i=el('i'); i.style.width=(Math.min(S.step,4)/4*100)+'%'; bar.append(i); top.append(bar); }
+  top.append(btn('linkbtn','About',openAbout));
+  return top;
+}
+
+function render(){
+  const app=$('app'); app.textContent=''; const name=STEPS[S.step];
+  app.append(header());
+  const main=el('main'), foot=el('div','foot');
+  const cta=(txt,fn,dis)=>{ const b=btn('cta',txt,fn); if(dis) b.disabled=true; foot.append(b); return b; };
+
+  if(name==='welcome'){
+    const h=el('div','hero'); [[30,68,30,'#6e4430'],[64,82,11,'#a06b4c'],[82,72,8,'#8a5a3f'],[48,90,6,'#93603f']].forEach(([x,y,s,c])=>{ const sp=el('span','spot'); Object.assign(sp.style,{left:x+'%',top:y+'%',width:s+'px',height:s+'px',background:c}); h.append(sp); });
+    h.append(el('div','ring')); main.append(h);
+    const t=el('h1','slogan'); t.append(document.createTextNode('Slip. Slop. Slap. '), el('em',null,'Snap.')); main.append(t);
+    main.append(el('p','lead','Snap a spot. In a minute, get an AI skin cancer score and how soon to see a GP.'));
+    main.append(statusLine());
+    const b=cta('Agree and start',()=>go(1)); b.dataset.needsModel='1'; b.disabled=M.state!=='ready';
+    const d=el('details','more'); d.append(el('summary',null,'AI guidance, not a diagnosis'), el('p',null,'A computer program looks at your photo and answers, gives the spot a skin cancer score, and suggests how soon to see a GP. It never says what a spot is. The check runs on this phone. Your photo is only shared if you book a GP, and then only with that GP.')); foot.append(d);
+  }
+  else if(name==='photo'){
+    main.append(el('h2','big','Photograph the spot'));
+    const v=el('div','viewer');
+    if(S.photo){ const c=document.createElement('canvas'); c.width=c.height=256; c.getContext('2d').drawImage(S.photo,0,0); v.append(c);
+      v.append(el('div','pill '+(S.quality.ok?'good':'bad'), S.quality.msg)); }
+    else { v.append(el('div','guide')); const e=el('div','empty'); e.append(el('b',null,'Fill the circle with the spot'), el('span',null,'Good light · 10 cm away · no flash')); v.append(e); }
+    main.append(v);
+    const row=el('div','pickrow');
+    const cam=el('label','filebtn primary',S.photo?'Retake':'Take photo'); const i1=el('input'); i1.type='file'; i1.accept='image/*'; i1.setAttribute('capture','environment'); i1.id='cam'; i1.onchange=()=>onFile(i1); cam.append(i1);
+    const lib=el('label','filebtn','From photos'); const i2=el('input'); i2.type='file'; i2.accept='image/*'; i2.id='lib'; i2.onchange=()=>onFile(i2); lib.append(i2);
+    row.append(cam,lib); main.append(row);
+    if(SAMPLES.length){ const s=el('div'); s.style.display='grid'; s.style.gap='8px'; s.append(el('div','slabel','No spot handy? Try a sample from the study'));
+      const strip=el('div','samples'); SAMPLES.forEach(sm=>{ const b=btn(null,null,()=>usePhoto(sm.src, sm)); b.setAttribute('aria-pressed',String(S.sample===sm)); const im=new Image(); im.src=sm.src; im.alt=sm.label; b.append(im, el('span',null,sm.label)); strip.append(b); });
+      s.append(strip); main.append(s); }
+    if(S.photo && !S.quality.ok) main.append(btn('linkbtn','Can\'t get a clear photo? Continue without it',()=>{ S.noPhoto=true; go(2); }));
+    cta('Use this photo',()=>{ S.noPhoto=false; go(2); }, !(S.photo && S.quality.ok));
+  }
+  else if(name==='details'){
+    main.append(el('h2','big','Tell us about it'));
+    const s1=el('div'); s1.style.display='grid'; s1.style.gap='8px'; s1.append(el('div','slabel','Where is it? Tap the body'));
+    const row=el('div','maprow'); row.append(bodyMap());
+    const side=el('div','mapside'); side.append(el('div','zonelabel', S.region?REGION_LABEL[S.region]:'Not chosen'));
+    [['BACK','On my back'],['OUT','Palm, sole or nail']].forEach(([k,l])=>{ const c=btn('tchip',l,()=>{S.region=k; render();}); c.setAttribute('aria-pressed',String(S.region===k)); side.append(c); });
+    row.append(side); s1.append(row); main.append(s1);
+    const qs=el('div','qs'); qs.append(el('div','slabel','A few quick questions'));
+    QUESTIONS.forEach(([k,q])=>{ const r=el('div','q'); r.append(el('span',null,q)); const t=el('div','tri'); t.setAttribute('role','group'); t.setAttribute('aria-label',q);
+      [['yes','Yes'],['no','No'],['unknown','Not sure']].forEach(([v,l])=>{ const b=btn(null,l,()=>{ S.ans[k]=v; render(); }); b.setAttribute('aria-pressed',String(S.ans[k]===v)); t.append(b); });
+      r.append(t); qs.append(r); });
+    main.append(qs);
+    const aw=el('div','agewrap'); aw.append(el('span','slabel','Your age'));
+    const inp=el('input','ageinp'); Object.assign(inp,{type:'number',inputMode:'numeric',min:1,max:110,placeholder:'e.g. 64'}); inp.setAttribute('aria-label','Your age in years'); if(S.age) inp.value=S.age;
+    inp.oninput=()=>{ S.age=parseInt(inp.value,10)||null; upd(); }; aw.append(inp); main.append(aw);
+    const c=cta('',runCheck), upd=()=>{ const ok=S.region && QUESTIONS.every(([k])=>S.ans[k]) && S.age>=1 && S.age<=110; c.disabled=!ok; c.textContent=ok?'Check it':'Answer every question and your age'; }; upd();
+  }
+  else if(name==='checking'){
+    const box=el('div','checking'); box.append(el('h2','big','Checking your spot…'));
+    const noAi=S.region==='OUT'||S.noPhoto, done=noAi?4:S.prog, st=el('ol','steps');
+    (noAi?['Reading your answers','Working out your result']:['Checking photo quality','Looking at the photo','Reading your answers','Working out your result']).forEach((l,i)=>{
+      const li=el('li', done>i?'ok':done===i?'now':''); li.append(el('span','n',done>i?'✓':String(i+1)), document.createTextNode(l)); st.append(li); });
+    box.append(st); box.append(el('p','fine','Checked on this phone. Nothing is uploaded.')); main.append(box);
+  }
+  else if(name==='result'){
+    const v=triage(); S.verdict=v;
+    main.append(riskCard(v.risk));
+    const card=el('div','verdict v-'+v.k); card.append(el('div','vic',v.icon), el('div','vt',v.title), el('div','vs',v.sub)); main.append(card);
+    const w=el('div'); w.style.display='grid'; w.style.gap='8px'; w.append(el('div','slabel','Why')); const tg=el('div','tags'); v.why.forEach(x=>tg.append(el('span',null,x))); w.append(tg); main.append(w);
+    if(v.ai){ const d=el('details','gpwrap'); d.open=!!S.gpOpen; d.ontoggle=()=>{S.gpOpen=d.open;}; d.append(el('summary',null,'What we send to your GP')); d.append(gpPanel(v)); main.append(d); }
+    main.append(el('p','fine','This is not a diagnosis. Only a doctor can tell what a spot is.'));
+    if(v.k==='monitor'){ cta('Remind me on '+recheckDate(),()=>toast('Reminder set for '+recheckDate())); foot.append(btn('cta alt','Book a GP anyway',()=>go(5))); }
+    else cta('Book a GP',()=>go(5));
+  }
+  else if(name==='book'){
+    main.append(el('h2','big','Book a GP'));
+    main.append(el('p','demo','Demo only. No appointment is made and nothing is sent. To get a spot checked, contact your GP.'));
+    const seg=el('div','seg2'); [['video','Video call'],['clinic','In person']].forEach(([k,l])=>{ const b=btn(null,l,()=>{S.mode=k; S.slot=null; render();}); b.setAttribute('aria-pressed',String(S.mode===k)); seg.append(b); }); main.append(seg);
+    const list=el('div','slots'); SLOTS[S.mode].forEach(([when,who],i)=>{ const b=btn('slot',null,()=>{S.slot=i; render();}); b.setAttribute('aria-pressed',String(S.slot===i)); b.append(el('b',null,when), el('span',null,who)); list.append(b); }); main.append(list);
+    main.append(el('p','fine',(S.noPhoto?'Your answers go':S.region==='OUT'?'Your photo and answers go':'Your photo, answers and the AI summary go')+' to this GP before the appointment. If you need a specialist, your GP can refer you to a dermatologist.'));
+    cta('Confirm booking',()=>go(6), S.slot==null);
+  }
+  else if(name==='done'){
+    main.append(el('div','okmark','✓')); const h=el('h2','big','You\'re booked.'); h.style.textAlign='center'; main.append(h);
+    main.append(el('p','demo','Demo only. No appointment is made and nothing is sent. To get a spot checked, contact your GP.'));
+    const sl=SLOTS[S.mode][S.slot]; const p=el('p','lead',sl[0]+' · '+sl[1]); p.style.textAlign='center'; main.append(p);
+    const ol=el('ul','list'); [S.noPhoto?'Answers sent to your GP':'Photo and answers sent to your GP','Reminder the day before'].forEach(t=>{ const li=el('li'); li.append(el('span','n','✓'), document.createTextNode(t)); ol.append(li); }); main.append(ol);
+    cta('Check another spot',()=>{ S=fresh(); go(1); });
+    foot.append(el('p','fine','Bleeding a lot or feeling unwell? See a doctor now. In an emergency call 000.'));
+  }
+  app.append(main, foot);
+}
+
+/* ---------- body map (regions match PAD-UFES-20) ---------- */
+function bodyMap(){
+  const NS='http://www.w3.org/2000/svg', svg=document.createElementNS(NS,'svg');
+  svg.setAttribute('viewBox','0 0 140 250'); svg.setAttribute('role','group'); svg.setAttribute('aria-label','Body map');
+  const Z=[['ellipse',{cx:70,cy:14,rx:15,ry:9},'SCALP'],['ellipse',{cx:70,cy:31,rx:14,ry:15},'FACE'],['ellipse',{cx:54.5,cy:31,rx:3.5,ry:6.5},'EAR'],['ellipse',{cx:85.5,cy:31,rx:3.5,ry:6.5},'EAR'],
+    ['rect',{x:66.5,y:26,width:7,height:10,rx:3},'NOSE'],['ellipse',{cx:70,cy:40.5,rx:6,ry:2.6},'LIP'],['rect',{x:62,y:47,width:16,height:9,rx:3},'NECK'],
+    ['rect',{x:45,y:57,width:50,height:36,rx:11},'CHEST'],['rect',{x:48,y:95,width:44,height:30,rx:9},'ABDOMEN'],
+    ['rect',{x:29,y:58,width:14,height:38,rx:7},'ARM'],['rect',{x:97,y:58,width:14,height:38,rx:7},'ARM'],
+    ['rect',{x:26,y:98,width:13,height:36,rx:6},'FOREARM'],['rect',{x:101,y:98,width:13,height:36,rx:6},'FOREARM'],
+    ['ellipse',{cx:32,cy:144,rx:7,ry:9},'HAND'],['ellipse',{cx:108,cy:144,rx:7,ry:9},'HAND'],
+    ['rect',{x:49,y:127,width:19,height:100,rx:9},'THIGH'],['rect',{x:72,y:127,width:19,height:100,rx:9},'THIGH'],
+    ['ellipse',{cx:57,cy:236,rx:11,ry:6},'FOOT'],['ellipse',{cx:83,cy:236,rx:11,ry:6},'FOOT']];
+  Z.forEach(([tag,a,r])=>{ const s=document.createElementNS(NS,tag); Object.entries(a).forEach(([k,v])=>s.setAttribute(k,v));
+    s.setAttribute('class','zone'+(S.region===r?' on':'')); s.setAttribute('tabindex','0'); s.setAttribute('role','button'); s.setAttribute('aria-label',REGION_LABEL[r]);
+    const pick=()=>{S.region=r; render();}; s.addEventListener('click',pick); s.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){e.preventDefault();pick();} }); svg.append(s); });
+  return svg;
+}
+
+/* ---------- what the GP receives ---------- */
+function heatColour(v){ const s=[[0,[40,60,200]],[.35,[40,200,200]],[.6,[240,220,60]],[1,[220,40,40]]]; for(let i=1;i<s.length;i++) if(v<=s[i][0]){ const [a,ca]=s[i-1],[b,cb]=s[i],t=(v-a)/(b-a); return ca.map((c,j)=>Math.round(c+(cb[j]-c)*t)); } return s[3][1]; }
+function camCanvas(){
+  const c=document.createElement('canvas'); c.width=c.height=240; const g=c.getContext('2d'); g.drawImage(S.photo,0,0,240,240);
+  if(S.camView==='heat'){ const n=S.res.camSize, small=document.createElement('canvas'); small.width=small.height=n; const sg=small.getContext('2d'), id=sg.createImageData(n,n);
+    S.res.cam.forEach((v,i)=>{ const [r,gg,b]=heatColour(v); id.data.set([r,gg,b,Math.round(70+150*v)],i*4); }); sg.putImageData(id,0,0);
+    g.imageSmoothingEnabled=true; g.imageSmoothingQuality='high'; g.globalAlpha=.7; g.drawImage(small,0,0,240,240); g.globalAlpha=1; }
+  return c;
+}
+function meter(label, p, lines){
+  const t=M.meta, r=el('div','mrow'), lab=el('div','lab'); lab.append(el('b',null,label), el('span',null,Math.round(p*100)+'%')); r.append(lab);
+  const m=el('div','meter'); const f=el('i'); f.style.width=(p*100)+'%'; m.append(f);
+  if(lines){ const tl=el('span','tick'); tl.style.left=(t.t_low*100)+'%'; const tu=el('span','tick u'); tu.style.left=(t.t_urgent*100)+'%'; m.append(tl,tu); } r.append(m); return r;
+}
+function gpPanel(v){
+  const r=S.res, p=el('section','gp'); const hd=el('div','gphead'); hd.append(el('h3',null,'What your GP will see'));
+  const seg=el('div','seg'); [['heat','Heat map'],['photo','Photo']].forEach(([k,l])=>{ const b=btn(null,l,()=>{S.camView=k; render();}); b.setAttribute('aria-pressed',String(S.camView===k)); seg.append(b); }); hd.append(seg); p.append(hd);
+  const row=el('div','gpimg'); row.append(camCanvas());
+  const txt=el('div'); txt.style.display='grid'; txt.style.gap='6px';
+  txt.append(el('p','fine', S.camView==='heat'?'Warm colours show what pushed the photo model towards skin cancer.':'The photo as the AI saw it, cropped to a square.'));
+  txt.append(el('p','fine','Checked on this phone in '+S.timing.toFixed(1)+' s.'));
+  if(v.flagged) txt.append(el('p','fine','Flagged for a closer look: the models did not agree or the result was close.'));
+  row.append(txt); p.append(row);
+  const ms=el('div','models'); ms.append(el('div','slabel','Skin cancer score'));
+  ms.append(meter('Photo model', malProb(r.cnn)), meter('Questionnaire model', malProb(r.rf)), meter('Combined model', malProb(r.svm), true));
+  const lg=el('div','legend'); lg.append(el('span',null,'Re-check line'), el('span','u','Urgent line'), document.createTextNode('(combined model only)')); ms.append(lg); p.append(ms);
+  const dv=el('details','dev'); dv.open=S.dev; dv.ontoggle=()=>{S.dev=dv.open;}; dv.append(el('summary','fine','Developer view: class scores'));
+  const tb=el('table'); const C=M.meta.classes; const hr=el('tr'); ['Class','Photo','Answers','Both'].forEach(h=>hr.append(el('th',null,h))); tb.append(hr);
+  const top=argmax(r.svm); [...C.keys()].sort((a,b)=>r.svm[b]-r.svm[a]).forEach(i=>{ const tr=el('tr', i===top?'best':''); tr.append(el('td',null,NAMES[C[i]]), ...[r.cnn,r.rf,r.svm].map(q=>el('td',null,Math.round(q[i]*100)+'%'))); tb.append(tr); });
+  const tw=el('div','tw'); tw.append(tb); dv.append(tw, el('p','fine','For testing only. The app never shows a diagnosis to patients.')); p.append(dv);
+  return p;
+}
+
+/* ---------- about ---------- */
+function openAbout(){
+  const sh=el('div','sheet'); sh.onclick=e=>{ if(e.target===sh) sh.remove(); };
+  const pn=el('div','panel'); pn.setAttribute('role','dialog'); pn.setAttribute('aria-label','About this check');
+  pn.append(el('h2',null,'How this check works'));
+  pn.append(el('p',null,'Three AI models trained by our team run on your phone. A photo model (ResNet18) looks at the spot. A questionnaire model (Random Forest) reads your answers. A combined model (SVM) weighs both and sets how soon you should see a GP. If you answer "Not sure", it averages over yes and no. The cut-offs were set on 1,338 spots from other patients, to give at least 95% of skin cancers "2 days".'));
+  pn.append(el('p',null,'They learned from PAD-UFES-20, 2,298 smartphone photos of skin spots from 1,373 patients in Brazil, and the photo model also from about 4,800 clinical close-ups in MILK10k. On 286 PAD-UFES-20 spots from patients the models never saw:'));
+  const t=el('table'); [['Skin cancers told "see a GP in 2 days"','133 of 135'],['Skin cancers told "snap it again in 4 weeks"','0 of 135'],['Harmless moles and keratoses told "2 days"','21 of 62'],['Combined model, cancer vs not (AUC)','0.96'],['Same recipe, five other patient groups: skin cancers told "2 days"','559 of 576']].forEach(([a,b])=>{ const tr=el('tr'); tr.append(el('td',null,a), el('td',null,b)); t.append(tr); }); pn.append(t);
+  const ul=el('ul'); ['Across all six patient groups only 34 melanomas were tested. 28 were told "2 days" and 6 "within a week".','Nearly half of the spots in this study were cancer, so scores are higher than your real chance at home.','An earlier version of the photo model was much less accurate on photos from another source, so expect lower accuracy on home photos.','It has not been tested on Australian patients yet.','It does not check palms, soles or nails.','It is a student research prototype, not an approved medical device.'].forEach(x=>ul.append(el('li',null,x))); pn.append(el('h3',null,'Limits'), ul);
+  pn.append(el('p','fine','Data: PAD-UFES-20, Pacheco et al. (2020), CC BY 4.0; MILK10k, International Skin Imaging Collaboration, doi:10.34970/648456, CC BY-NC 4.0 (non-commercial use). Sample photos are from PAD-UFES-20 patients the models never trained on: Samples 1 to 4 from the test patients, Sample 5 from the validation patients.'));
+  pn.append(btn('cta','Close',()=>sh.remove()));
+  sh.append(pn); document.body.append(sh);
+}
+
+render();
+</script>
+</body>
+</html>

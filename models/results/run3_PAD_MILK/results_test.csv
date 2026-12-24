@@ -1,0 +1,4 @@
+branch,balanced_acc,macro_F1,malignant_AUC,recall_BCC,recall_SCC,recall_ACK,recall_SEK,recall_MEL,recall_NEV
+CNN (image),0.64,0.619,0.885,0.579,0.348,0.82,0.643,0.8,0.647
+Random Forest (questionnaire),0.592,0.545,0.906,0.738,0.391,0.742,0.464,0.6,0.618
+SVM (fused),0.735,0.732,0.968,0.907,0.348,0.865,0.786,0.8,0.706
