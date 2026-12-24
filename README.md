@@ -5,6 +5,12 @@
 > [!WARNING]
 > SkinCancerSpotter is a student research prototype. It is not a medical device, has not been clinically validated, and must not be used to decide whether to seek care. If a spot worries you, see a doctor.
 
+| 1. Start | 2. Photograph the spot | 3. Answer six questions | 4. See how soon to go |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/1-start.jpg" width="200" alt="Start screen with the slogan Slip. Slop. Slap. Snap."> | <img src="docs/screenshots/2-photo.jpg" width="200" alt="Photo screen with a sample skin spot, marked as sharp enough"> | <img src="docs/screenshots/3-questions.jpg" width="200" alt="Body map with the forearm selected, and yes, no or not sure questions"> | <img src="docs/screenshots/4-advice.jpg" width="200" alt="Result screen: AI skin cancer score 30%, raised risk, see a GP in the next 2 days"> |
+
+<sub>The spot shown is a sample photo from the PAD-UFES-20 dataset (CC BY 4.0), not a user's photo.</sub>
+
 ## Why
 
 Skin cancer is easier to treat when it is found early, but dermatologists are scarce in rural and remote areas. SkinCancerSpotter explores whether a phone can help people judge how soon a spot needs a doctor, without naming a diagnosis or giving an all-clear.
